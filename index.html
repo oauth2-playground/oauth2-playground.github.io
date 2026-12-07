@@ -10,8 +10,17 @@
 </head>
 <body class="bg-slate-50 text-slate-700 font-mono min-h-screen flex items-center justify-center p-4">
 
+<div class="w-full max-w-6xl mx-auto flex flex-col gap-3">
 
-<div class="w-full max-w-6xl mx-auto bg-white border border-slate-200 shadow-lg p-6">
+    <div class="flex items-end justify-between gap-4 border-b border-slate-200">
+        <div id="sessionTabs" class="flex items-end gap-1 overflow-x-auto flex-1 min-w-0"></div>
+        <button id="addSessionBtn" type="button" title="New session"
+                class="flex-shrink-0 w-7 h-7 mb-1 flex items-center justify-center border border-slate-300 text-slate-500 hover:border-blue-400 hover:text-blue-500 text-base leading-none transition-colors rounded-sm">
+            +
+        </button>
+    </div>
+
+    <div class="bg-white border border-slate-200 shadow-lg p-6">
 
     <div class="border-b border-slate-200 pb-4 mb-6">
         <h1 class="text-2xl font-bold text-slate-800 flex items-center">
@@ -320,6 +329,7 @@
                  class="json-display bg-slate-50 border border-slate-300 p-3 text-slate-700 font-mono text-xs overflow-auto max-h-48"></div>
         </div>
     </div>
+    </div>
 </div>
 
 <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 hidden items-center justify-center z-50">
@@ -350,6 +360,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/3.1.9-1/crypto-js.min.js"></script>
 <script src="assets/js/utils.js"></script>
 <script src="assets/js/storage-service.js"></script>
+<script src="assets/js/session-service.js"></script>
 <script src="assets/js/ui-service.js"></script>
 <!--<script src="assets/js/utils/PKCEGenerator.js"></script>-->
 <!--<script src="assets/js/flows/OAuth2PKCEFlow.js"></script>-->

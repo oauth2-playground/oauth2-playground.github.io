@@ -1,5 +1,6 @@
 const StorageService = {
     STORAGE_KEY: 'oauth2_playground_data',
+    SESSIONS_KEY: 'oauth2_playground_sessions',
 
     _encodeToBase64(data) {
         try {
@@ -36,6 +37,14 @@ const StorageService = {
     },
 
     getFromStorage(key = this.STORAGE_KEY, storage = localStorage) {
+        // When reading the current configuration, always prefer the active
+        // session so results.html / cb.html see the latest values.
+        if (key === this.STORAGE_KEY && storage === localStorage
+            && typeof SessionService !== 'undefined') {
+            const activeData = SessionService.getActiveData();
+            if (activeData) return JSON.stringify(activeData);
+        }
+
         try {
             const encodedData = storage.getItem(this.STORAGE_KEY);
             if (!encodedData) return null;
@@ -58,7 +67,16 @@ const StorageService = {
     },
 
     saveFormData() {
-        const data = {
+        const data = this.collectFormData();
+        this.saveDataObject(data);
+
+        if (typeof SessionService !== 'undefined' && SessionService.saveActiveData) {
+            SessionService.saveActiveData(data);
+        }
+    },
+
+    collectFormData() {
+        return {
             grantType: document.getElementById("grantType")?.value || '',
             // baseUrl: document.getElementById('baseUrl')?.value || '',
             discoveryUrl: document.getElementById('discoveryUrl')?.value || '',
@@ -72,10 +90,14 @@ const StorageService = {
             logoutUrl: document.getElementById('logoutUrl')?.value || '',
             scope: document.getElementById('scope')?.value || '',
             refreshTokenUrl: document.getElementById('refreshTokenUrl')?.value || '',
+            refreshToken: document.getElementById('refreshToken')?.value || '',
+            codeVerifier: document.getElementById('codeVerifier')?.value || '',
             codeChallengeMethod: document.getElementById('codeChallengeMethod')?.value || '',
             timestamp: Date.now()
         };
+    },
 
+    saveDataObject(data) {
         this.saveInStorage(this.STORAGE_KEY, JSON.stringify(data));
     },
 
@@ -105,12 +127,10 @@ const StorageService = {
 
     checkDiscoveryChange(newUrl) {
         try {
-            const encodedData = localStorage.getItem(this.STORAGE_KEY);
-            if (!encodedData) return false;
+            const raw = this.getFromStorage();
+            if (!raw) return false;
 
-            const decodedData = this._decodeFromBase64(encodedData);
-            const data = JSON.parse(decodedData);
-
+            const data = JSON.parse(raw);
             return data.discoveryUrl && data.discoveryUrl !== newUrl;
         } catch (error) {
             return false;
@@ -119,5 +139,6 @@ const StorageService = {
 
     clear() {
         localStorage.removeItem(this.STORAGE_KEY);
+        localStorage.removeItem(this.SESSIONS_KEY);
     }
 };

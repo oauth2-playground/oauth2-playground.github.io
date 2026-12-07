@@ -18,6 +18,25 @@ class OAuth2Playground {
                 UIService.evalIfContentCanBeSavedAndSaveIt(e)
         });
 
+        $('#addSessionBtn').on('click', () => { UIService.promptNewSession(); });
+
+        $('#sessionTabs').on('click', '.session-tab', (e) => {
+            if ($(e.target).hasClass('session-tab-close')) return;
+            const id = $(e.currentTarget).attr('data-session-id');
+            UIService.switchToSession(id);
+        });
+
+        $('#sessionTabs').on('click', '.session-tab-close', (e) => {
+            e.stopPropagation();
+            const id = $(e.target).attr('data-session-id');
+            UIService.confirmDeleteSession(id);
+        });
+
+        $('#sessionTabs').on('dblclick', '.session-tab', (e) => {
+            const id = $(e.currentTarget).attr('data-session-id');
+            UIService.promptRenameSession(id);
+        });
+
         $('#grantType').on('change', (e) => { UIService.changeAuthenticationFields(e.target.value); });
 
         $('#codeVerifier').on('keypress', (e) => { UIService.generateAndSetPKCE(false); });
